@@ -37,6 +37,8 @@ app.use(express.json());
 
 app.use('/owner-shop', requireRole('admin'), express.static('test'));
 
+app.use('/owner', requireRole('admin'), express.static('orders'));
+
 function requireRole(...roles) {
   return (req, res, next) => {
     const user = req.session.userId;
@@ -390,13 +392,119 @@ app.post('/api/add-to-basket', requireRole('user'), async (req, res) => {
     }  
 });
 
-//TODO: setup these apis
-app.post('/api/place-order/:customer-id', requireRole('user'), async (req, res) => {
-    //get all items in basket, put them into an order and update the table
+app.post('/api/place-order', requireRole('user'), async (req, res) => {
+    const customerId = req.session.userId;
+    const paymentMethod = req.body.payment_method;
+
+    if (paymentMethod !== 'prepaid' && paymentMethod !== 'COD') {
+        return res.status(400).json({ error: "payment_method must be 'prepaid' or 'COD'" });
+    }
+
+    const client = await serverOwnerPool.connect();
+    try {
+        await client.query('BEGIN');
+
+        const basket = await client.query(
+            'SELECT product_id, quantity FROM basket_items WHERE customer_id = $1 FOR UPDATE',
+            [customerId]
+        );
+
+        if (basket.rowCount === 0) {
+            await client.query('ROLLBACK');
+            return res.status(400).json({ error: 'Basket is empty' });
+        }
+
+        const orderRes = await client.query(
+            `INSERT INTO orders (customer_id, payment_method)
+             VALUES ($1, $2)
+             RETURNING id, customer_id, created_at, status, payment_method`,
+            [customerId, paymentMethod]
+        );
+        const order = orderRes.rows[0];
+
+        const itemsRes = await client.query(
+            `INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+             SELECT $2, bi.product_id, bi.quantity, fp.price_cents
+             FROM basket_items bi
+             JOIN flower_products fp ON fp.id = bi.product_id
+             WHERE bi.customer_id = $1
+             RETURNING product_id, quantity, unit_price`,
+            [customerId, order.id]
+        );
+
+        await client.query('DELETE FROM basket_items WHERE customer_id = $1', [customerId]);
+        await client.query('COMMIT');
+
+        const total = itemsRes.rows.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+        res.status(201).json({ order, items: itemsRes.rows, total });
+    } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
+        console.error(error);
+        res.status(500).json({ error: 'Failed to place order' });
+    } finally {
+        client.release();
+    }
 });
 
-app.get('/api/get-orders/:customer-id', requireRole('user'), async (req, res) => {
-    //get all orders 
+app.get('/api/get-orders', requireRole('user'), async (req, res) => {
+    const customerId = req.session.userId;
+
+    try {
+        const { rows } = await serverOwnerPool.query(
+            `SELECT o.id, o.customer_id, o.created_at, o.status, o.payment_method,
+                    COALESCE(
+                        json_agg(
+                            json_build_object(
+                                'product_id', oi.product_id,
+                                'quantity', oi.quantity,
+                                'unit_price', oi.unit_price
+                            ) ORDER BY oi.product_id
+                        ) FILTER (WHERE oi.order_id IS NOT NULL),
+                        '[]'
+                    ) AS items
+             FROM orders o
+             LEFT JOIN order_items oi ON oi.order_id = o.id
+             WHERE o.customer_id = $1
+             GROUP BY o.id
+             ORDER BY o.created_at DESC`,
+            [customerId]
+        );
+        res.status(200).json(rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Server error' });
+    }
+});
+
+app.get('/api/get-all-orders', requireRole('admin'), async (req, res) => {
+    try {
+        const { rows } = await serverOwnerPool.query(
+            `SELECT o.id, o.customer_id, a.username AS customer_username,
+                    o.created_at, o.status, o.payment_method,
+                    COALESCE(
+                        json_agg(
+                            json_build_object(
+                                'product_id', oi.product_id,
+                                'name', fp.name,
+                                'quantity', oi.quantity,
+                                'unit_price', oi.unit_price
+                            ) ORDER BY oi.product_id
+                        ) FILTER (WHERE oi.order_id IS NOT NULL),
+                        '[]'
+                    ) AS items,
+                    COALESCE(SUM(oi.unit_price * oi.quantity), 0) AS total
+             FROM orders o
+             LEFT JOIN order_items oi ON oi.order_id = o.id
+             LEFT JOIN flower_products fp ON fp.id = oi.product_id
+             LEFT JOIN accounts a ON a.id = o.customer_id
+             GROUP BY o.id, a.username
+             ORDER BY o.created_at DESC`
+        );
+        res.status(200).json(rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Server error' });
+    }
 });
 
 //TODO: customer profile (setup delivery pickup, name, ...)

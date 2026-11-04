@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link href="/src/output.css" rel="stylesheet">
   <script src="owner-edit-products.js" defer></script>
+  <script src="/js/profile-element.js" defer></script>
   <title>Product</title>
 </head>
 
@@ -16,15 +17,17 @@
         <a href="/owner-shop" class="mb-8 block text-xl font-bold text-fuchsia-700">Flower Shop</a>
 
         <ul class="flex flex-col gap-2 text-sm font-semibold uppercase tracking-wide">
-          <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Products</a>
+          <li><a href="/owner-shop" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Products</a>
           </li>
           <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Inventory</a>
           </li>
           <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Analytics</a>
           </li>
-          <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Shop</a></li>
+          <li><a href="/owner" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Orders</a></li>
         </ul>
       </div>
+
+      <div class="relative" id="profile-menu"></div>
     </nav>
 
     <main class="flex flex-col w-full h-screen overflow-y-auto p-8 gap-6">

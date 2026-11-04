@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="/src/output.css" rel="stylesheet">
+  <script src="orders.js" defer></script>
+  <script src="/js/profile-element.js" defer></script>
+  <title>Orders</title>
+</head>
+
+<body>
+  <div class="flex w-full h-screen">
+    <nav class="inset-y-0 left-0 z-50 flex w-60 flex-col justify-between border-r bg-white px-4 py-6">
+      <div>
+        <a href="/owner-shop" class="mb-8 block text-xl font-bold text-fuchsia-700">Flower Shop</a>
+
+        <ul class="flex flex-col gap-2 text-sm font-semibold uppercase tracking-wide">
+          <li><a href="/owner-shop" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Products</a>
+          </li>
+          <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Inventory</a>
+          </li>
+          <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Analytics</a>
+          </li>
+          <li><a href="/owner" class="block rounded-lg bg-fuchsia-50 px-3 py-2 text-fuchsia-700">Orders</a></li>
+        </ul>
+      </div>
+
+      <div class="relative" id="profile-menu"></div>
+    </nav>
+
+    <main class="flex flex-col w-full h-screen overflow-y-auto p-8 gap-6">
+      <h1 class="text-2xl font-bold text-gray-800">Orders</h1>
+      <div id="orders-display" class="flex flex-col gap-4"></div>
+    </main>
+  </div>
+</body>
+
+</html>

@@ -1,4 +1,59 @@
 const lineItemDisplay = document.getElementById('line-items');
+const checkoutBtn = document.getElementById('checkout-btn');
+const checkoutMessage = document.getElementById('checkout-message');
+
+function showCheckoutMessage(text, isError = true) {
+    checkoutMessage.textContent = text;
+    checkoutMessage.classList.remove('hidden', 'text-red-600', 'text-green-600');
+    checkoutMessage.classList.add(isError ? 'text-red-600' : 'text-green-600');
+}
+
+checkoutBtn.addEventListener('click', async () => {
+    const selected = document.querySelector('input[name="payment_method"]:checked');
+
+    if (!selected) {
+        showCheckoutMessage('Please choose a payment method.');
+        return;
+    }
+
+    checkoutBtn.disabled = true;
+    checkoutBtn.textContent = 'Placing order...';
+
+    try {
+        const res = await fetch('/api/place-order', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            credentials: 'include',
+            body: JSON.stringify({ payment_method: selected.value })
+        });
+
+        if (res.status === 401) {
+            window.location.href = '/login';
+            return;
+        }
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            showCheckoutMessage(data.error || 'Could not place order.');
+            return;
+        }
+
+        lineItemDisplay.innerHTML = '';
+        document.getElementById('total').textContent = '$0.00';
+        showCheckoutMessage(`Order #${data.order.id} placed successfully!`, false);
+    }
+    catch (error) {
+        console.error(error);
+        showCheckoutMessage('Network error. Please try again.');
+    }
+    finally {
+        checkoutBtn.disabled = false;
+        checkoutBtn.textContent = 'Checkout';
+    }
+});
 
 async function setUpBasket() {
     const basketItemRes = await fetch('/api/get-basket');
