@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="/src/output.css" rel="stylesheet">
+  <script src="owner-edit-products.js" defer></script>
+  <title>Product</title>
+</head>
+
+<body>
+  <div class="flex w-full h-screen">
+    <nav class="inset-y-0 left-0 z-50 flex w-60 flex-col justify-between border-r bg-white px-4 py-6">
+      <div>
+        <a href="/owner-shop" class="mb-8 block text-xl font-bold text-fuchsia-700">Flower Shop</a>
+
+        <ul class="flex flex-col gap-2 text-sm font-semibold uppercase tracking-wide">
+          <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Products</a>
+          </li>
+          <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Inventory</a>
+          </li>
+          <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Analytics</a>
+          </li>
+          <li><a href="#" class="block rounded-lg px-3 py-2 hover:bg-fuchsia-50 hover:text-fuchsia-700">Shop</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="flex flex-col w-full h-screen overflow-y-auto p-8 gap-6">
+      <!-- toolbar: search + add -->
+      <div class="flex items-center gap-4">
+        <input id="product-search" type="search" placeholder="Search products..."
+          class="w-full max-w-md rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-fuchsia-300">
+        <button id="add-product-btn" type="button"
+          class="rounded-lg bg-fuchsia-700 px-4 py-2 text-sm font-semibold text-white hover:bg-fuchsia-800">
+          + Add Product
+        </button>
+      </div>
+
+      <!-- cards render here -->
+      <div id="product-display" class="flex flex-col gap-6"></div>
+    </main>
+  </div>
+</body>
+
+</html>

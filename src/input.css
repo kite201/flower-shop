@@ -1,0 +1,16 @@
+@import "tailwindcss";
+.thumb-btn {
+    width: 100px;       /* Fixed width for the rectangular shape */
+    height: 60px;       /* Fixed height */
+    flex-shrink: 0;     /* Prevent flexbox from squishing the buttons */
+    border: none;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+/* Optional: Add a hover or active border to show which thumbnail is selected */
+.thumb-btn:hover {
+    opacity: 0.8;
+}

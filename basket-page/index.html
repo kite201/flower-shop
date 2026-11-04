@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/src/output.css">
+    <script src="basket-page.js" defer></script>
+    <title>Document</title>
+</head>
+
+<body>
+    <nav class="max-w-6xl mx-auto flex justify-between items-center px-4 py-4">
+        <!-- Logo -->
+        <a href="/" class="text-xl font-bold text-fuchsia-700">Flower Shop</a>
+        <!-- Links -->
+        <ul class="flex gap-6 text-sm font-semibold uppercase tracking-wide">
+            <li><a href="#" class="hover:text-fuchsia-700">Birthday</a></li>
+            <li><a href="#" class="hover:text-fuchsia-700">Occasions</a></li>
+            <li><a href="#" class="hover:text-fuchsia-700">Flowers</a></li>
+            <li><a href="#" class="hover:text-fuchsia-700">Corporate</a></li>
+        </ul>
+
+        <div class="relative" id="profile-menu">
+        </div>
+    </nav>
+
+    <div class="max-w-2xl mx-auto p-6 bg-white border border-gray-200 rounded-2xl shadow-sm">
+
+        <h2 class="text-xl font-semibold text-gray-800 mb-5">
+            Shopping Cart
+        </h2>
+
+        <!-- Line items -->
+        <div id="line-items" class="flex flex-col gap-3">
+
+            
+
+        </div>
+
+        <!-- Divider -->
+        <div class="border-t border-gray-200 my-5"></div>
+
+        <!-- Total -->
+        <div class="flex justify-between items-center mb-5">
+            <span class="text-gray-600 font-medium">Total</span>
+            <span id="total" class="text-xl font-bold text-gray-900">$20.00</span>
+        </div>
+
+        <!-- Checkout -->
+        <button class="w-full py-3 px-4 bg-blue-600 text-white font-semibold rounded-xl
+               hover:bg-blue-700 active:bg-blue-800
+               transition duration-200 cursor-pointer
+               focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            Checkout
+        </button>
+
+    </div>
+
+</body>
+
+</html>

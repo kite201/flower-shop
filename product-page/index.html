@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="/src/output.css" rel="stylesheet">
+  <script src="product-page.js" defer></script>
+  <script src="/js/profile-element.js" defer></script>
+  <title>Product</title>
+</head>
+<body>
+  <nav class="max-w-6xl mx-auto flex justify-between items-center px-4 py-4">
+    <a href="/" class="text-xl font-bold text-fuchsia-700">Flower Shop</a>
+
+    <ul class="flex gap-6 text-sm font-semibold uppercase tracking-wide">
+      <li><a href="#" class="hover:text-fuchsia-700">Birthday</a></li>
+      <li><a href="#" class="hover:text-fuchsia-700">Occasions</a></li>
+      <li><a href="#" class="hover:text-fuchsia-700">Flowers</a></li>
+      <li><a href="#" class="hover:text-fuchsia-700">Corporate</a></li>
+    </ul>
+
+    <div class="relative" id="profile-menu">
+        </div>
+  </nav>
+
+   <div class="flex gap-4 justify-center">
+
+      <!-- LEFT: images -->
+      <div class="flex flex-col gap-4 w-1/2 min-w-0 bg-pink-200 p-4">
+
+        <div id="main-image" class="h-80 bg-white rounded flex items-center justify-center">
+          <img class="max-h-full max-w-full object-contain">
+        </div>
+
+        <!-- horizontal scroll bar -->
+        <div id="photo-area" class="flex w-full overflow-x-auto gap-2">
+        </div>
+    </div>
+
+      <!-- RIGHT: description -->
+      <div class="w-1/2 min-w-0 bg-orange-200 p-4">
+        <h1 id="product-name"></h1>
+        <h1 id="product-price"></h1>
+        <h1 id="product-description"></h1>
+
+        <button id="add-basket-btn" class="cursor-pointer bg-fuchsia-700 rounded-tl-lg p-4">Add to basket</button>
+        <div class="inline-flex items-center border border-gray-300 rounded-lg overflow-hidden">
+            <button type="button" id="deduct-btn" class="w-10 h-10 text-xl font-bold text-gray-600 hover:bg-gray-100">−</button>
+            <span id="qty-display" class="w-12 text-center font-semibold select-none">1</span>
+            <button type="button" id="add-btn" class="w-10 h-10 text-xl font-bold text-gray-600 hover:bg-gray-100">+</button>
+        </div>
+      </div>
+
+    </div>
+
+</body>
+</html>
