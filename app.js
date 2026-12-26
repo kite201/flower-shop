@@ -3,6 +3,7 @@ import pg from 'pg';
 import express from 'express';
 import session from 'express-session';
 import multer from 'multer';
+import bcrypt from 'bcrypt';
 const upload = multer({dest: 'uploads/'});
 
 
@@ -25,7 +26,7 @@ app.use(express.static('public'));
 app.use('/uploads', express.static('uploads'));
 
 app.use(session({
-    secret: 'keyboard cat',
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 }
@@ -54,20 +55,22 @@ function requireLoggedIn(req, res, next){
     next();
 }
 
+const dbConfig = {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    database: process.env.DB_NAME,
+};
+
 const shopUserPool = new pg.Pool({
-    user: 'shop_user',
-    password: 'cba',
-    host: 'localhost',
-    port: 5432,
-    database: 'flowershop',
+    ...dbConfig,
+    user: process.env.SHOP_DB_USER,
+    password: process.env.SHOP_DB_PASSWORD,
 });
 
 const serverOwnerPool = new pg.Pool({
-    user: 'postgres',
-    password: 'abc',
-    host: 'localhost',
-    port: 5432,
-    database: 'flowershop',
+    ...dbConfig,
+    user: process.env.OWNER_DB_USER,
+    password: process.env.OWNER_DB_PASSWORD,
 });
 
 app.get('/api/get-images/:id', async (req, res) => {
@@ -137,7 +140,7 @@ async function insertPhotos(db, productId, photos) {
             [productId, `/uploads/${photo.filename}`, pos]
         );
     }
-    console.log("called");
+    
     return photos.length;
 }
 
@@ -269,12 +272,7 @@ app.post('/api/update-product/:id', requireRole('admin'), upload.array('photos',
 app.post('/api/logout', requireLoggedIn, (req, res) => {
     req.session.destroy((err) => {
         if (err) return res.status(500).json({ error: "Logout failed" });
-        res.clearCookie("sid", {
-            secret: 'keyboard cat',
-            resave: false,
-            saveUninitialized: false,
-            cookie: { httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 }
-        });
+        res.clearCookie("connect.sid");
         res.json({ ok: true });
     });
 });
@@ -285,6 +283,7 @@ app.post('/api/login', async (req, res) => {
     }
 
     const { username, password } = req.body;
+
     if (!username || !password) {
         return res.status(400).json({ message: 'Username and password required' });
     }
@@ -296,15 +295,19 @@ app.post('/api/login', async (req, res) => {
         );
 
         const userInfo = result.rows[0];
-        if (!userInfo || password !== userInfo.password) {
+        if (!userInfo || !(await bcrypt.compare(password, userInfo.password))) {
+            console.log("called");
             return res.status(401).json({ message: 'Incorrect username or password' });
         }
+        req.session.regenerate((err) => {
+            if (err) return res.status(500).json({ message: 'Server error' });
 
-        req.session.userId = userInfo.id;
-        req.session.role = userInfo.role;
+            req.session.userId = userInfo.id;
+            req.session.role = userInfo.role;
 
-        const redirect = userInfo.role === 'admin' ? '/owner-shop' : '/';
-        res.status(200).json({ message: 'success', redirect });
+            const redirect = userInfo.role === 'admin' ? '/owner-shop' : '/';
+            res.status(200).json({ message: 'success', redirect });
+        });
     } catch (error) {
         console.error('Error message:', error.message);
         res.status(500).json({ message: 'Server error' });
@@ -318,7 +321,7 @@ app.get('/api/me', (req, res) => {
             loggedIn: true, 
             user: { 
                 id: req.session.userId, 
-                role: req.session.userRole 
+                role: req.session.role 
             } 
         });
     } else {
@@ -328,23 +331,32 @@ app.get('/api/me', (req, res) => {
 });
 //cant make 2 accounts with the same username
 app.post('/api/register', async (req, res) => {
-    if (req.session.userID) {
-        return res.status(409).json({ error: 'Already logged in. Please sign out first.' });
+    if (req.session.userId) {
+        return res.status(409).json({ message: 'Already logged in. Please sign out first.' });
     }
 
     const { username, password } = req.body;
-    if (!username || !password) {
+    if (typeof username !== 'string' || typeof password !== 'string' || !username) {
         return res.status(400).json({ message: 'Username and password required' });
     }
-    try{
-        const query = await serverOwnerPool.query(`INSERT INTO accounts (username, password, role) VALUES ($1, $2, 'user')`, [username, password]);
-        res.status(201).json({ success: true });
-    }
-    catch(error){
-        console.error('There was an error ' + error.message);
-        res.status(500).json({ message: 'Server error' });
+    if (password.length < 12 || Buffer.byteLength(password) > 72) {
+        return res.status(400).json({ message: 'Password must be 12 to 72 characters' });
     }
 
+    try {
+        const hash = await bcrypt.hash(password, 12);
+        await serverOwnerPool.query(
+            `INSERT INTO accounts (username, password, role) VALUES ($1, $2, 'user')`,
+            [username, hash]   // save the hash, not the password
+        );
+        res.status(201).json({ success: true });
+    } catch (error) {
+        if (error.code === '23505') {   // username already exists
+            return res.status(409).json({ message: 'Username already taken' });
+        }
+        console.error(error);
+        res.status(500).json({ message: 'Server error' });
+    }
 });
 
 app.get('/api/get-basket', requireRole('user'), async (req, res) => {
